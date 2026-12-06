@@ -68,69 +68,57 @@ function updateElement(parent, newVNode, oldVNode, index = 0) {
   }
 
   if (newVNode && oldVNode && newVNode.tag) {
-    const existingParent = existingEl;
-    if (!existingParent) return;
+    if (!existingEl) return;
+    updateAttributes(existingEl, newVNode.attrs, oldVNode.attrs);
 
-    const oldChildrenMap = {};
-    const newChildren = newVNode.children;
-    const oldChildren = oldVNode.children;
+    // render() skips null children, so skip them here too to keep DOM indexes aligned
+    const newChildren = newVNode.children.filter((c) => c != null);
+    const oldChildren = oldVNode.children.filter((c) => c != null);
 
-    oldChildren.forEach((child, i) => {
-      const key = child?.attrs?.key ?? i;
-      oldChildrenMap[key] = { vnode: child, index: i };
-    });
-
-    const newDomChildren = [];
-
+    // shortcut: children are matched by index (a different key replaces the node), upgrade to keyed moves if long lists get reordered
     for (let i = 0; i < newChildren.length; i++) {
-      const newChild = newChildren[i];
-      const key = newChild?.attrs?.key ?? i;
-      const oldEntry = oldChildrenMap[key];
-      const oldChild = oldEntry?.vnode ?? null;
-
-      updateElement(existingParent, newChild, oldChild, i);
-
-      newDomChildren.push(key);
+      updateElement(existingEl, newChildren[i], oldChildren[i], i);
     }
-
-    // Remove any old children not in the new VNode
-    for (const key in oldChildrenMap) {
-      if (!newDomChildren.includes(key)) {
-        const { index: oldIndex } = oldChildrenMap[key];
-        const toRemove = existingParent.childNodes[oldIndex];
-        if (toRemove) {
-          console.log(`Removing old DOM element with key ${key}`);
-          existingParent.removeChild(toRemove);
-        }
-      }
+    // Remove extra old children from the end, so indexes don't shift
+    for (let i = oldChildren.length - 1; i >= newChildren.length; i--) {
+      updateElement(existingEl, null, oldChildren[i], i);
     }
   }
 }
 
+// Only a different type, text, tag or key needs a new DOM node; attributes and children are patched in place
 function changed(node1, node2) {
   if (typeof node1 !== typeof node2) return true;
   if (typeof node1 === 'string') return node1 !== node2;
-  if (node1.tag !== node2.tag) return true;
+  return node1.tag !== node2.tag || node1.attrs?.key !== node2.attrs?.key;
+}
 
-  const attrs1 = node1.attrs || {};
-  const attrs2 = node2.attrs || {};
-  const keys1 = Object.keys(attrs1);
-  const keys2 = Object.keys(attrs2);
-
-  if (keys1.length !== keys2.length) return true;
-  for (const key of keys1) {
-    if (attrs1[key] !== attrs2[key]) return true;
+// Same rules as VNode.render(): on* = listener, value/checked = properties, key is not rendered
+function updateAttributes(el, newAttrs = {}, oldAttrs = {}) {
+  for (const [key, value] of Object.entries(oldAttrs)) {
+    if (key in newAttrs) continue;
+    if (key.startsWith("on") && typeof value === "function") {
+      el.removeEventListener(key.slice(2).toLowerCase(), value);
+    } else {
+      el.removeAttribute(key);
+    }
   }
 
-  if ((node1.children?.length || 0) !== (node2.children?.length || 0)) return true;
-  for (let i = 0; i < node1.children.length; i++) {
-    const c1 = node1.children[i];
-    const c2 = node2.children[i];
-
-    if (typeof c1 !== typeof c2) return true;
-    if (typeof c1 === 'string' && c1 !== c2) return true;
-    if (typeof c1 !== 'string' && changed(c1, c2)) return true;
+  for (const [key, value] of Object.entries(newAttrs)) {
+    const old = oldAttrs[key];
+    if (key === "key") continue;
+    // value/checked are compared with the live element, the user may have changed it
+    if (key === "value" && el.tagName === "INPUT") {
+      if (el.value !== value) el.value = value;
+    } else if (key === "checked" && el.tagName === "INPUT") {
+      el.checked = Boolean(value);
+    } else if (value === old) {
+      continue;
+    } else if (key.startsWith("on") && typeof value === "function") {
+      if (typeof old === "function") el.removeEventListener(key.slice(2).toLowerCase(), old);
+      el.addEventListener(key.slice(2).toLowerCase(), value);
+    } else {
+      el.setAttribute(key, value);
+    }
   }
-
-  return false;
 }
