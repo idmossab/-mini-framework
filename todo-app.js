@@ -71,7 +71,7 @@ function App(state, setState) {
 
       todos.length > 0 
         ? new VNode("section", { class: "main" }, [
-            ...(filtered.length > 0 ? [
+            ...[
               new VNode("input", {
                 id: "toggle-all",
                 class: "toggle-all",
@@ -80,8 +80,8 @@ function App(state, setState) {
                 "data-onclick": toggleAllId,
               }),
               new VNode("label", { for: "toggle-all" }, ["Mark all as complete"]),
-            ] : []),
-            filtered.length > 0 ? new VNode(
+            ],
+            new VNode(
               "ul",
               { class: "todo-list" },
               filtered.map((todo) => {
@@ -197,7 +197,7 @@ function App(state, setState) {
                   ].filter(Boolean)
                 );
               })
-            ) : null,
+            ),
           ].filter(Boolean))
         : null,
 
