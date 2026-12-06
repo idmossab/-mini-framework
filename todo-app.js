@@ -269,31 +269,17 @@ app.mount();
 // Route handlers that update the filter
 const routes = {
   "/": (state, setState) => {
-    setState({ filter: "all" });
     app.setState({ ...app.state, filter: "all" });
   },
   "/active": (state, setState) => {
-    setState({ filter: "active" });
     app.setState({ ...app.state, filter: "active" });
   },
   "/completed": (state, setState) => {
-    setState({ filter: "completed" });
     app.setState({ ...app.state, filter: "completed" });
   },
   "/404": (state, setState) => {
-    setState({ filter: "404" });
     app.setState({ ...app.state, filter: "404" });
   }
 };
 
-const router = new Router(routes, initialState);
-
-// Override app's setState to also update router state when needed
-const originalSetState = app.setState;
-app.setState = (newState) => {
-  // Update router state if filter changed
-  if (newState.filter && newState.filter !== router.getState().filter) {
-    router.setState(newState);
-  }
-  originalSetState.call(app, newState);
-};
+const router = new Router(routes);
