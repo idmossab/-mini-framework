@@ -119,6 +119,8 @@ function updateAttributes(el, newAttrs = {}, oldAttrs = {}) {
       el.addEventListener(key.slice(2).toLowerCase(), value);
     } else {
       el.setAttribute(key, value);
+      // Same as VNode.render(): blur doesn't bubble, the element forwards it to the registry
+      if (key === "data-onblur") el.onblur = (e) => EventRegistry.active.dispatch("blur", e);
     }
   }
 }

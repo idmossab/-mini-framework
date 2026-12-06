@@ -17,6 +17,8 @@ class VNode {
         el.checked = Boolean(value);
       } else if (key !== "key") {
         el.setAttribute(key, value);
+        // blur doesn't bubble to document: the element forwards it to the registry
+        if (key === "data-onblur") el.onblur = (e) => EventRegistry.active.dispatch("blur", e);
       }
     }
 

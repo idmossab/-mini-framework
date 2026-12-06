@@ -54,6 +54,7 @@ class EventRegistry {
 
   init() {
     const self = this;
+    EventRegistry.active = this; // vdom.js forwards blur (which doesn't bubble) to it
     document.onclick = (e) => self.handleClickWithDoubleClickDetection(e);
     document.onkeydown = (e) => self.dispatch("keydown", e);
     document.onscroll = (e) => self.dispatch("scroll", e);

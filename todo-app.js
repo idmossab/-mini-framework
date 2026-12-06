@@ -84,6 +84,7 @@ function App(state, setState) {
                 const labelDoubleClickId = "label_dblclick_" + todo.id;
                 const editKeyDownId = "edit_keydown_" + todo.id;
                 const editInputId = "edit_input_" + todo.id;
+                const editBlurId = "edit_blur_" + todo.id;
 
                 const isEditing = editingId === todo.id;
 
@@ -106,40 +107,6 @@ function App(state, setState) {
                     editingId: todo.id, 
                     editText: todo.title 
                   });
-                  
-                  // Add document click handler using event registry
-                  setTimeout(() => {
-                    const outsideClickId = "outside_click_" + todo.id + "_" + Date.now();
-                    
-                    const handleOutsideClick = (e) => {
-                      const editInput = document.querySelector('.edit');
-                      if (editInput && !editInput.contains(e.target)) {
-                        const currentState = router.getState();
-                        const trimmedText = currentState.editText.trim();
-                        if (trimmedText) {
-                          const newTodos = currentState.todos.map((t) =>
-                            t.id === todo.id ? { ...t, title: trimmedText } : t
-                          );
-                          setState({ 
-                            todos: newTodos, 
-                            editingId: null, 
-                            editText: "" 
-                          });
-                        } else {
-                          const newTodos = currentState.todos.filter((t) => t.id !== todo.id);
-                          setState({ 
-                            todos: newTodos, 
-                            editingId: null, 
-                            editText: "" 
-                          });
-                        }
-                        // Remove the handler after use
-                        delete eventRegistry.handlers.click[outsideClickId];
-                      }
-                    };
-                    
-                    eventRegistry.register('click', outsideClickId, handleOutsideClick);
-                  }, 0);
                 });
 
                 // Handle edit input
@@ -147,46 +114,44 @@ function App(state, setState) {
                   setState({ editText: e.target.value });
                 });
 
+                // Save the edit (Enter or blur); empty text deletes the todo
+                const saveEdit = () => {
+                  const trimmedText = editText.trim();
+                  if (trimmedText) {
+                    const newTodos = todos.map((t) =>
+                      t.id === todo.id ? { ...t, title: trimmedText } : t
+                    );
+                    setState({ 
+                      todos: newTodos, 
+                      editingId: null, 
+                      editText: "" 
+                    });
+                  } else {
+                    // Delete todo if text is empty
+                    const newTodos = todos.filter((t) => t.id !== todo.id);
+                    setState({ 
+                      todos: newTodos, 
+                      editingId: null, 
+                      editText: "" 
+                    });
+                  }
+                };
+
                 // Handle edit keydown (Enter/Escape)
                 eventRegistry.register("keydown", editKeyDownId, (e) => {
                   if (e.keyCode === ENTER_KEY) {
-                    const trimmedText = editText.trim();
-                    if (trimmedText) {
-                      const newTodos = todos.map((t) =>
-                        t.id === todo.id ? { ...t, title: trimmedText } : t
-                      );
-                      setState({ 
-                        todos: newTodos, 
-                        editingId: null, 
-                        editText: "" 
-                      });
-                    } else {
-                      // Delete todo if text is empty
-                      const newTodos = todos.filter((t) => t.id !== todo.id);
-                      setState({ 
-                        todos: newTodos, 
-                        editingId: null, 
-                        editText: "" 
-                      });
-                    }
-                    // Clean up any outside click handlers for this todo
-                    Object.keys(eventRegistry.handlers.click).forEach(key => {
-                      if (key.includes('outside_click_' + todo.id)) {
-                        delete eventRegistry.handlers.click[key];
-                      }
-                    });
+                    saveEdit();
                   } else if (e.keyCode === ESCAPE_KEY) {
                     setState({ 
                       editingId: null, 
                       editText: "" 
                     });
-                    // Clean up any outside click handlers for this todo
-                    Object.keys(eventRegistry.handlers.click).forEach(key => {
-                      if (key.includes('outside_click_' + todo.id)) {
-                        delete eventRegistry.handlers.click[key];
-                      }
-                    });
                   }
+                });
+
+                // Blur saves, unless Enter/Escape already ended the edit (removing the input also blurs it)
+                eventRegistry.register("blur", editBlurId, (e) => {
+                  if (app.state.editingId === todo.id) saveEdit();
                 });
 
                 const liClass = [];
@@ -220,6 +185,7 @@ function App(state, setState) {
                       value: editText,
                       "data-onkeydown": editKeyDownId,
                       "data-oninput": editInputId,
+                      "data-onblur": editBlurId,
                       autofocus: "true",
                     }) : null,
                   ].filter(Boolean)
