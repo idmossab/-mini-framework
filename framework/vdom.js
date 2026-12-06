@@ -15,7 +15,7 @@ class VNode {
         el.value = value;
       } else if (key === "checked" && el.tagName === "INPUT") {
         el.checked = Boolean(value);
-      } else if (key !== "key") {
+      } else if (key !== "key" && key !== "autofocus") {
         el.setAttribute(key, value);
         // blur doesn't bubble to document: the element forwards it to the registry
         if (key === "data-onblur") el.onblur = (e) => EventRegistry.active.dispatch("blur", e);
