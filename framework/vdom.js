@@ -20,6 +20,9 @@ class VNode {
       }
     }
 
+    // The autofocus attribute only works on page load; focus after the current update has inserted el
+    if (this.attrs.autofocus) queueMicrotask(() => el.focus());
+
     this.children.forEach((child) => {
       if (child === null || child === undefined) return;
       if (typeof child === "string") {
