@@ -33,7 +33,7 @@ class EventRegistry {
     document.onclick = (e) => self.dispatch("click", e);
     document.ondblclick = (e) => self.dispatch("dblclick", e);
     document.onkeydown = (e) => self.dispatch("keydown", e);
-    document.onscroll = (e) => self.dispatch("scroll", e);
+    document.onscroll = (e) => self.handlers.scroll["page"]?.(e);
     document.oninput = (e) => self.dispatch("input", e);
     document.onchange = (e) => self.dispatch("change", e);
     document.onblur = (e) => self.dispatch("blur", e);

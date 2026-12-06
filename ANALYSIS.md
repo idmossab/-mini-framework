@@ -27,6 +27,7 @@ Audit date: 2026-12-06. Statuses marked "(fix N)" were re-tested after that fix.
 | 4c | Click latency | DONE (fix 6) | `framework/eventhandler.js` (`init`) | Re-tested: clicks are dispatched right away; double-click uses the native `dblclick` event. |
 | 4d | `blur` events | DONE (fix 5) | `framework/vdom.js:20-21`, `framework/VDOMmanager.js:122-123` | `blur` doesn't bubble, so elements with `data-onblur` get `el.onblur`, which forwards to the registry (`EventRegistry.active`). No `addEventListener` in `eventhandler.js`. |
 | 4e | Handler cleanup | PARTIAL (fix 3, 5) | `todo-app.js` | Re-tested: the count stays flat, and "outside click" handlers are gone. Still left: handlers of deleted todos stay in the registry (small, harmless). |
+| 4f | `scroll` events | DONE (fix 15) | `framework/vdom.js`, `framework/VDOMmanager.js`, `framework/eventhandler.js` | Re-tested: an element with `data-onscroll` calls its handler when scrolled, also when the attribute is added later by the diff. Page scroll: calls the handler registered as `"page"`. |
 | 5a | HTML structure / classes / ids | DONE (fix 1, 11) | `index.html`, `todo-app.js:72-202` | Matches the official TodoMVC: `todoapp`, `new-todo`, `toggle-all`, `todo-list`, `li.completed/.editing`, `view`, `toggle`, `destroy`, `edit`, `footer`, `todo-count` + `<strong>`, `filters` with `a.selected`, `<footer class="info">`, title "TodoMVC" (fix 1). Re-tested: `toggle-all` and `ul.todo-list` stay when the current filter is empty (fix 11). |
 | 5b | "1 item left" / "2 items left" | DONE | `todo-app.js:237-240` | Tested: "1 item left", "2 items left", "0 items left". |
 | 5c | main + footer hidden with no todos | DONE | `todo-app.js:66, 232` | Tested. |
@@ -68,3 +69,4 @@ Audit date: 2026-12-06. Statuses marked "(fix N)" were re-tested after that fix.
     - Optionally add a short root `README.md` that points to it.
 
 14. **Persistence**: save `todos` to `localStorage` on every `setState` and read them back into `initialState`, like the official TodoMVC, so todos survive a reload.
+15. **Scroll**: `scroll` doesn't bubble, so elements with `data-onscroll` get `el.onscroll`, which forwards to the registry (same as blur). Page scroll calls the handler registered under the id `"page"`.
