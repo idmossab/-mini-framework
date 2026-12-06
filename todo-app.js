@@ -5,6 +5,7 @@ eventRegistry.init();
 
 function App(state, setState) {
   const { todos, filter, input, editingId, editText } = state;
+  localStorage.setItem("todos-mini-framework", JSON.stringify(todos));
 
   if (filter === "404") {
     return new VNode("div", { class: "not-found" }, [
@@ -253,7 +254,7 @@ function App(state, setState) {
 
 // Initial state
 const initialState = {
-  todos: [],
+  todos: JSON.parse(localStorage.getItem("todos-mini-framework") || "[]"),
   filter: "all",
   input: "",
   editingId: null,
