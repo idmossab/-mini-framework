@@ -31,7 +31,7 @@ Audit date: 2026-12-06. Statuses marked "(fix N)" were re-tested after that fix.
 | 5b | "1 item left" / "2 items left" | DONE | `todo-app.js:237-240` | Tested: "1 item left", "2 items left", "0 items left". |
 | 5c | main + footer hidden with no todos | DONE | `todo-app.js:66, 232` | Tested. |
 | 5d | Clear completed hidden when nothing is completed | DONE (fix 7) | `todo-app.js:221` | Re-tested: hidden with 0 completed, shown when one is completed, hidden again after clearing. |
-| 5e | Add with Enter (trimmed, empty ignored) | PARTIAL (fix 2) | `todo-app.js:24-39, 282-284` | Re-tested: focus stays in the input, and 4 todos can be typed in a row. Still left: one-character todos (`checkLen`, fix 8). |
+| 5e | Add with Enter (trimmed, empty ignored) | DONE (fix 8) | `todo-app.js:24-37` | Re-tested: one-character todos are added, the state follows the box after erasing, "  hello  " is saved as "hello", and empty or spaces-only input is ignored. |
 | 5f | Toggle / toggle all / delete | DONE (fix 6) | `todo-app.js:41-48, 90-101` | Re-tested: all three apply immediately. |
 | 5g | Double-click to edit | DONE (fix 4) | `framework/vdom.js:23-24` | Re-tested: the edit input gets focus right after the double-click, with the caret at the end, and keeps it while typing. |
 | 5h | Enter saves / Escape cancels / empty edit deletes | DONE (fix 4) | `todo-app.js:151-190` | Re-tested without clicking into the box: Enter saves, Escape cancels, an empty edit deletes. |

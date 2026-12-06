@@ -33,9 +33,7 @@ function App(state, setState) {
   });
 
   eventRegistry.register("input", inputOnInputId, (e) => {
-    if (checkLen(e.target.value)){
-      setState({ input: e.target.value });
-    }
+    setState({ input: e.target.value });
   });
 
   eventRegistry.register("click", toggleAllId, (e) => {
@@ -243,10 +241,6 @@ function App(state, setState) {
         : null,
     ].filter(Boolean)
   );
-}
-
-function checkLen(arg){
-  return arg.length >= 2;
 }
 
 // Initial state
