@@ -7,7 +7,6 @@ class VDOMManager {
   }
 
   setState(newState) {
-    console.log("setState called");
     if (typeof newState === 'function') {
       this.state = newState(this.state);
     } else {
@@ -40,28 +39,23 @@ function updateElement(parent, newVNode, oldVNode, index = 0) {
   function createDOMNode(vnode) {
     if (!vnode) return null;
     if (typeof vnode === 'string') {
-      console.log(` createDOMNode: text -> "${vnode}"`);
       return document.createTextNode(vnode);
     }
-    console.log(` createDOMNode: element -> <${vnode.tag}>`);
     return vnode.render();
   }
 
   if (!oldVNode && newVNode) {
-    console.log(` Appending new node at index ${index}`);
     const newEl = createDOMNode(newVNode);
     if (newEl) parent.appendChild(newEl);
     return;
   }
 
   if (!newVNode && oldVNode) {
-    console.log(`Removing node at index ${index}`);
     if (existingEl) parent.removeChild(existingEl);
     return;
   }
 
   if (changed(newVNode, oldVNode)) {
-    console.log(` Replacing node at index ${index}`);
     const newEl = createDOMNode(newVNode);
     if (newEl && existingEl) parent.replaceChild(newEl, existingEl);
     return;

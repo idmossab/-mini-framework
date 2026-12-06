@@ -40,7 +40,7 @@ Audit date: 2026-12-06. Statuses marked "(fix N)" were re-tested after that fix.
 | 6 | Documentation with examples + "why" | PARTIAL | `framework/README.md` | It has examples for creating an element, nesting, attributes, `onClick`, the registry, and a "why" section. But lines 15-227 are a different `VDOMManager`/`updateElement`/`reconcileKeyedChildren`/`updateAttributes` pasted into the middle of a sentence. None of that code exists in the repo. The file names in "File Structure" are wrong, "Only changed parts are updated" is false, and there is no "how to run". |
 | 7 | Runs from repo root with clear instructions | BROKEN | `index.html` | Tested: the page shows only "fff". 404s for `vdom.js`, `VDOMmanager.js`, `main.js` (wrong paths, and `main.js` doesn't exist). `router.js`, `eventhandler.js`, `todo-app.js` and `style.css` are never loaded. `todo-app.js` ignores `#app` and appends its own `<div>`. There are no run instructions at the root. |
 | 8a | Console errors | BROKEN | `index.html` | Three 404s on load (see 7). After loading the right files, there were no exceptions in any test. |
-| 8b | Console noise | PARTIAL | `framework/VDOMmanager.js:10, 43, 46, 51, 58, 64, 102` | 39 `console.log` lines in one short session. |
+| 8b | Console noise | DONE (fix 12) | `framework/VDOMmanager.js` | Re-tested: no `console.log` output while using the app. The only console call left is the `console.warn` for unsupported event types in `eventhandler.js`. |
 | 8c | 404 kills the app | DONE (fix 9) | `todo-app.js` | See 2c. |
 
 ## Fixes, in order (each one small and approvable on its own)
