@@ -16,10 +16,10 @@ function App(state, setState) {
   const completedCount = todos.length - activeTodoCount;
   const allCompleted = todos.length > 0 && activeTodoCount === 0;
 
-  // Create unique IDs for event handlers
-  const inputKeyDownId = "keydown_" + Date.now();
-  const inputOnInputId = "input_" + Date.now();
-  const toggleAllId = "toggle_all_" + Date.now();
+  // Fixed IDs: each render overwrites the previous handler instead of adding a new one
+  const inputKeyDownId = "new_todo_keydown";
+  const inputOnInputId = "new_todo_input";
+  const toggleAllId = "toggle_all";
 
   eventRegistry.register("keydown", inputKeyDownId, (e) => {
     if (e.keyCode === ENTER_KEY && input.trim()) {
@@ -254,7 +254,7 @@ function App(state, setState) {
               ]),
               completedCount >= 0
                 ? (() => {
-                    const clearId = "clear_" + Date.now();
+                    const clearId = "clear_completed";
                     eventRegistry.register("click", clearId, (e) => {
                       e.preventDefault();
                       setState({
