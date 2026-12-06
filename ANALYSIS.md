@@ -23,7 +23,7 @@ Audit date: 2026-12-06. Statuses marked "(fix N)" were re-tested after that fix.
 | 2c | Unknown route / 404 | BROKEN | `todo-app.js:316-324` | Tested: `#/nope` redirects to `#/404`, which replaces `document.body.innerHTML`. Going back to `#/` leaves the page empty, and the app never comes back. |
 | 3 | One global state reachable everywhere; change → re-render | PARTIAL | `framework/VDOMmanager.js:9-20`, `todo-app.js:292-301` | `app.state`/`app.setState` works and re-renders. The Router still keeps a **second copy** of the state, and the app overrides `app.setState` to keep the two in sync (fix 10). |
 | 4a | Framework event API used by the app | DONE | `framework/eventhandler.js`, `todo-app.js` | The app registers handlers with `eventRegistry.register` and `data-on*`. No `addEventListener` or `onclick` is used in `todo-app.js`. |
-| 4b | No direct DOM access in the app | PARTIAL (fix 5) | `todo-app.js` (404 route) | `querySelector('.edit')` and the direct `delete eventRegistry.handlers...` are gone. Still left: `document.body.innerHTML = …` in the 404 route (fix 9). |
+| 4b | No direct DOM access in the app | DONE (fix 5, 9) | `todo-app.js` | No `querySelector`, `innerHTML` or registry internals left. The only DOM call is `document.getElementById("app")` to get the mount point. |
 | 4c | Click latency | DONE (fix 6) | `framework/eventhandler.js` (`init`) | Re-tested: clicks are dispatched right away; double-click uses the native `dblclick` event. |
 | 4d | `blur` events | DONE (fix 5) | `framework/vdom.js:20-21`, `framework/VDOMmanager.js:122-123` | `blur` doesn't bubble, so elements with `data-onblur` get `el.onblur`, which forwards to the registry (`EventRegistry.active`). No `addEventListener` in `eventhandler.js`. |
 | 4e | Handler cleanup | PARTIAL (fix 3, 5) | `todo-app.js` | Re-tested: the count stays flat, and "outside click" handlers are gone. Still left: handlers of deleted todos stay in the registry (small, harmless). |
@@ -41,7 +41,7 @@ Audit date: 2026-12-06. Statuses marked "(fix N)" were re-tested after that fix.
 | 7 | Runs from repo root with clear instructions | BROKEN | `index.html` | Tested: the page shows only "fff". 404s for `vdom.js`, `VDOMmanager.js`, `main.js` (wrong paths, and `main.js` doesn't exist). `router.js`, `eventhandler.js`, `todo-app.js` and `style.css` are never loaded. `todo-app.js` ignores `#app` and appends its own `<div>`. There are no run instructions at the root. |
 | 8a | Console errors | BROKEN | `index.html` | Three 404s on load (see 7). After loading the right files, there were no exceptions in any test. |
 | 8b | Console noise | PARTIAL | `framework/VDOMmanager.js:10, 43, 46, 51, 58, 64, 102` | 39 `console.log` lines in one short session. |
-| 8c | 404 kills the app | BROKEN | `todo-app.js:318` | See 2c. |
+| 8c | 404 kills the app | DONE (fix 9) | `todo-app.js` | See 2c. |
 
 ## Fixes, in order (each one small and approvable on its own)
 

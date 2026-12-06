@@ -6,6 +6,14 @@ eventRegistry.init();
 function App(state, setState) {
   const { todos, filter, input, editingId, editText } = state;
 
+  if (filter === "404") {
+    return new VNode("div", { class: "not-found" }, [
+      new VNode("h1", {}, ["404"]),
+      new VNode("p", {}, ["Page Not Found"]),
+      new VNode("a", { href: "#/" }, ["Back to todos"]),
+    ]);
+  }
+
   const filtered = todos.filter((todo) => {
     if (filter === "active") return !todo.completed;
     if (filter === "completed") return todo.completed;
@@ -274,12 +282,7 @@ const routes = {
   },
   "/404": (state, setState) => {
     setState({ filter: "404" });
-    document.body.innerHTML = `
-      <div class="not-found">
-        <h1>404</h1>
-        <p>Page Not Found</p>
-      </div>
-    `;
+    app.setState({ ...app.state, filter: "404" });
   }
 };
 
