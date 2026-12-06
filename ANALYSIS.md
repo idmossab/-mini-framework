@@ -30,7 +30,7 @@ Audit date: 2026-12-06. Statuses marked "(fix N)" were re-tested after that fix.
 | 5a | HTML structure / classes / ids | PARTIAL | `todo-app.js:50-279` | Matches the official TodoMVC: `todoapp`, `new-todo`, `toggle-all`, `todo-list`, `li.completed/.editing`, `view`, `toggle`, `destroy`, `edit`, `footer`, `todo-count` + `<strong>`, `filters` with `a.selected`. Missing: `<footer class="info">`, and the title is "VDOM Test". Unlike the official app, `toggle-all` and `ul.todo-list` disappear when the current filter is empty. |
 | 5b | "1 item left" / "2 items left" | DONE | `todo-app.js:237-240` | Tested: "1 item left", "2 items left", "0 items left". |
 | 5c | main + footer hidden with no todos | DONE | `todo-app.js:66, 232` | Tested. |
-| 5d | Clear completed hidden when nothing is completed | BROKEN | `todo-app.js:255` | `completedCount >= 0` is always true. Tested: shown with 0 completed. Clicking it works. |
+| 5d | Clear completed hidden when nothing is completed | DONE (fix 7) | `todo-app.js:221` | Re-tested: hidden with 0 completed, shown when one is completed, hidden again after clearing. |
 | 5e | Add with Enter (trimmed, empty ignored) | PARTIAL (fix 2) | `todo-app.js:24-39, 282-284` | Re-tested: focus stays in the input, and 4 todos can be typed in a row. Still left: one-character todos (`checkLen`, fix 8). |
 | 5f | Toggle / toggle all / delete | DONE (fix 6) | `todo-app.js:41-48, 90-101` | Re-tested: all three apply immediately. |
 | 5g | Double-click to edit | DONE (fix 4) | `framework/vdom.js:23-24` | Re-tested: the edit input gets focus right after the double-click, with the caret at the end, and keeps it while typing. |

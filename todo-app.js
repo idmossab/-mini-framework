@@ -218,7 +218,7 @@ function App(state, setState) {
                   ]);
                 }),
               ]),
-              completedCount >= 0
+              completedCount > 0
                 ? (() => {
                     const clearId = "clear_completed";
                     eventRegistry.register("click", clearId, (e) => {
