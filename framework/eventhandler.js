@@ -5,11 +5,6 @@ class EventRegistry {
     for (const type of this.supportedEvents) {
       this.handlers[type] = {};
     }
-
-    this.clickDelay = 300;
-    this.lastClickTarget = null;
-    this.lastClickTime = 0;
-    this.clickTimer = null;
   }
 
   register(type, id, fn) {
@@ -32,30 +27,11 @@ class EventRegistry {
     }
   }
 
-  handleClickWithDoubleClickDetection(event) {
-    const now = Date.now();
-    if (this.lastClickTarget === event.target && now - this.lastClickTime < this.clickDelay) {
-      this.dispatch("dblclick", event);
-      this.lastClickTarget = null;
-      this.lastClickTime = 0;
-      if (this.clickTimer) clearTimeout(this.clickTimer);
-    } else {
-      this.lastClickTarget = event.target;
-      this.lastClickTime = now;
-      if (this.clickTimer) clearTimeout(this.clickTimer);
-      this.clickTimer = setTimeout(() => {
-        this.dispatch("click", event);
-        this.clickTimer = null;
-        this.lastClickTarget = null;
-        this.lastClickTime = 0;
-      }, this.clickDelay);
-    }
-  }
-
   init() {
     const self = this;
     EventRegistry.active = this; // vdom.js forwards blur (which doesn't bubble) to it
-    document.onclick = (e) => self.handleClickWithDoubleClickDetection(e);
+    document.onclick = (e) => self.dispatch("click", e);
+    document.ondblclick = (e) => self.dispatch("dblclick", e);
     document.onkeydown = (e) => self.dispatch("keydown", e);
     document.onscroll = (e) => self.dispatch("scroll", e);
     document.oninput = (e) => self.dispatch("input", e);
