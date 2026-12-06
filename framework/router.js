@@ -25,7 +25,7 @@ class Router {
     if (route) {
       route(this.state, this.setState.bind(this));  // ✅ Good
     } else if (this.routes["/404"]) {
-      window.location.hash = "#/404";  // ✅ Redirect to /404 route
+      window.location.replace("#/404");  // ✅ Redirect to /404 route
     }
 
   }
