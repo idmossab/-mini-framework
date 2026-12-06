@@ -67,4 +67,4 @@ Audit date: 2026-12-06. No code was changed.
     - In `framework/README.md`: remove the pasted foreign code (lines 15-227), fix the file names, describe the real diff and the `data-on*` registry, and add "how to run": open `index.html`, or `python3 -m http.server` at the root.
     - Optionally add a short root `README.md` that points to it.
 
-Not proposed (not in the request): saving todos in localStorage the way the official TodoMVC does.
+14. **Persistence**: save `todos` to `localStorage` on every `setState` and read them back into `initialState`, like the official TodoMVC, so todos survive a reload.

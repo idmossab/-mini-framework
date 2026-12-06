@@ -292,9 +292,8 @@ const initialState = {
   editText: "",
 };
 
-// Create app container
-const appContainer = document.createElement("div");
-document.body.appendChild(appContainer);
+// App container from index.html
+const appContainer = document.getElementById("app");
 
 const app = new VDOMManager(appContainer, App, initialState);
 app.mount();

@@ -2,13 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>VDOM Test</title>
+  <title>TodoMVC</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="app"></div>
-fff
-  <script src="vdom.js"></script>
-  <script src="VDOMmanager.js"></script>
-  <script src="main.js"></script>
+  <footer class="info">
+    <p>Double-click to edit a todo</p>
+    <p>Part of <a href="https://todomvc.com">TodoMVC</a></p>
+  </footer>
+  <script src="framework/vdom.js"></script>
+  <script src="framework/VDOMmanager.js"></script>
+  <script src="framework/router.js"></script>
+  <script src="framework/eventhandler.js"></script>
+  <script src="todo-app.js"></script>
 </body>
 </html>
